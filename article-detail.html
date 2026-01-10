@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人博客 | 文章详情</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部区域 -->
+        <header class="header">
+            <div class="header-content">
+                <a href="articles.html" class="back-btn">
+                    <i class="fas fa-arrow-left"></i> 返回列表
+                </a>
+                <h1 id="article-title">文章标题</h1>
+                <p id="article-meta">发布日期: <span id="article-date">2023-10-15</span></p>
+            </div>
+        </header>
+        
+        <!-- 文章内容 -->
+        <main class="article-detail-main">
+            <article class="article-content" id="article-content">
+                <!-- 文章内容将通过JavaScript动态加载 -->
+                <div class="loading">正在加载文章内容...</div>
+            </article>
+        </main>
+        
+        <!-- 页脚 -->
+        <footer class="footer">
+            <p>© 2023 个人博客 | 简洁阅读体验</p>
+        </footer>
+    </div>
+    
+    <script src="js/main.js"></script>
+    <script src="js/article-loader.js"></script>
+    <script>
+        // 文章详情页特定脚本
+        document.addEventListener('DOMContentLoaded', async function() {
+            // 获取URL参数
+            const urlParams = new URLSearchParams(window.location.search);
+            const articleId = urlParams.get('id');
+            
+            if (!articleId) {
+                // 如果没有ID参数，显示错误信息
+                document.getElementById('article-title').textContent = '文章未找到';
+                document.getElementById('article-content').innerHTML = `
+                    <div class="error-message">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <h3>文章ID未指定</h3>
+                        <p>请从文章列表页点击文章进入详情页。</p>
+                        <a href="articles.html" class="btn">返回文章列表</a>
+                    </div>
+                `;
+                return;
+            }
+            
+            try {
+                // 根据ID获取文章元数据
+                const article = await ArticleLoader.getArticleById(articleId);
+                
+                if (!article) {
+                    throw new Error(`找不到ID为${articleId}的文章`);
+                }
+                
+                // 更新页面标题
+                document.title = `个人博客 | ${article.title}`;
+                
+                // 更新页面内容
+                document.getElementById('article-title').textContent = article.title;
+                document.getElementById('article-date').textContent = article.date;
+                
+                // 加载文章内容
+                const articleContent = document.getElementById('article-content');
+                articleContent.innerHTML = await ArticleLoader.loadArticleContent(article.filename);
+                
+            } catch (error) {
+                console.error('加载文章失败:', error);
+                document.getElementById('article-title').textContent = '文章加载失败';
+                document.getElementById('article-content').innerHTML = `
+                    <div class="error-message">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>加载失败</h3>
+                        <p>无法加载文章内容: ${error.message}</p>
+                        <a href="articles.html" class="btn">返回文章列表</a>
+                    </div>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>

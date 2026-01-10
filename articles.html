@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人博客 | 文章列表</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部区域 -->
+        <header class="header">
+            <div class="header-content">
+                <a href="index.html" class="back-btn">
+                    <i class="fas fa-arrow-left"></i> 返回主页
+                </a>
+                <h1>文章列表</h1>
+                <p>探索我的所有文章</p>
+            </div>
+        </header>
+        
+        <!-- 文章列表 -->
+        <main class="articles-main">
+            <div class="articles-container" id="articles-container">
+                <!-- 文章列表将通过JavaScript动态生成 -->
+                <div class="loading">正在加载文章列表...</div>
+            </div>
+        </main>
+        
+        <!-- 页脚 -->
+        <footer class="footer">
+            <p>© 2023 个人博客 | 文章总数: <span id="article-count">0</span> 篇</p>
+        </footer>
+    </div>
+    
+    <script src="js/main.js"></script>
+    <script src="js/article-loader.js"></script>
+    <script>
+        // 文章列表页特定脚本
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                // 从articles文件夹加载文章列表
+                const articles = await ArticleLoader.getArticles();
+                
+                // 更新文章数量
+                document.getElementById('article-count').textContent = articles.length;
+                
+                const articlesContainer = document.getElementById('articles-container');
+                
+                if (articles.length === 0) {
+                    articlesContainer.innerHTML = `
+                        <div class="no-articles">
+                            <i class="fas fa-book-open"></i>
+                            <h3>暂无文章</h3>
+                            <p>目前还没有发布任何文章，请稍后再来。</p>
+                            <p style="margin-top: 20px; font-size: 0.9rem;">
+                                提示: 请确保articles文件夹中有HTML文件，并且articles.json文件已正确生成
+                            </p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                articlesContainer.innerHTML = '';
+                
+                // 生成文章列表
+                articles.forEach(article => {
+                    const articleElement = document.createElement('a');
+                    articleElement.href = `article-detail.html?id=${article.id}`;
+                    articleElement.className = 'article-card';
+                    articleElement.innerHTML = `
+                        <h3 class="article-title">${article.title}</h3>
+                        <p class="article-date">${article.date}</p>
+                        <p class="article-excerpt">${article.excerpt || '点击阅读全文...'}</p>
+                        <div class="article-read-more">阅读全文 →</div>
+                    `;
+                    articlesContainer.appendChild(articleElement);
+                });
+                
+            } catch (error) {
+                console.error('加载文章列表失败:', error);
+                document.getElementById('articles-container').innerHTML = `
+                    <div class="error-message">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>加载失败</h3>
+                        <p>无法加载文章列表: ${error.message}</p>
+                        <button onclick="location.reload()" class="retry-btn">重试</button>
+                        <p style="margin-top: 20px; font-size: 0.9rem;">
+                            提示: 请确保已创建 articles/articles.json 文件<br>
+                            您可以运行 generate-articles.js 脚本自动生成
+                        </p>
+                    </div>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>
